@@ -4,6 +4,7 @@ import * as os from 'node:os';
 import Koa from 'koa';
 import { bodyParser } from '@koa/bodyparser';
 import cors from '@koa/cors';
+import compress from 'koa-compress';
 import serve from 'koa-static';
 import session from 'koa-session';
 import { createApp } from '@any-reader/shared';
@@ -90,6 +91,13 @@ export async function start(port = 8898, root = resolve(__dirname, 'public')) {
     .use(cors())
     .use(router.routes())
     .use(router.allowedMethods())
+    .use(compress({ threshold: 1024 }))
+    .use(async (ctx, next) => {
+      await next();
+      if (ctx.status === 200 && /^\/assets\/.+/.test(ctx.path)) {
+        ctx.set('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    })
     .use(serve(root))
     .listen(port);
 }
