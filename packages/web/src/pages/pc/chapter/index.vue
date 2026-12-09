@@ -73,7 +73,10 @@
             :data-url="item.chapterPath"
             @click="isVideo ? resolveOriginalVideo(item) : showContent(item)"
           >
-            <div class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap lh-32" :title="item.name">
+            <div
+              class="min-w-0 flex-1 overflow-hidden whitespace-normal break-words lh-20 sm:text-ellipsis sm:whitespace-nowrap sm:lh-32"
+              :title="item.name"
+            >
               {{ item.name }}
             </div>
             <a-tag v-if="isChapterCached(item)" color="success" class="m-0 shrink-0">已缓存</a-tag>
