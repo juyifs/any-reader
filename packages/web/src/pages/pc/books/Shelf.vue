@@ -49,7 +49,7 @@
 
 <script setup>
 import { App } from 'ant-design-vue';
-import { getLocalBooks, updateBookMetadata } from '@/api';
+import { getChapter, getHistory, getLocalBooks, updateBookMetadata } from '@/api';
 import { useFavoritesStore } from '@/stores/favorites';
 import Book from './Book.vue';
 
@@ -73,6 +73,24 @@ const list = computed(() => [
 async function loadLocalBooks() {
   const res = await getLocalBooks();
   if (res?.code === 0) localList.value = res.data || [];
+}
+
+async function preloadLastOpenedBook() {
+  try {
+    const history = await getHistory();
+    if (history?.code !== 0) throw new Error(history?.msg || '读取阅读历史失败');
+
+    const lastOpenedBook = history.data?.[0];
+    if (!lastOpenedBook?.url) return;
+
+    const [chapters] = await Promise.all([
+      getChapter(lastOpenedBook.url, lastOpenedBook.ruleId || undefined),
+      import('@/pages/pc/chapter/index.vue')
+    ]);
+    if (chapters?.code !== 0) throw new Error(chapters?.msg || '预加载章节目录失败');
+  } catch (error) {
+    console.warn('预加载上次阅读书籍失败', error);
+  }
 }
 
 function openEditor(item) {
@@ -113,6 +131,7 @@ async function saveMetadata() {
 }
 
 onMounted(async () => {
+  void preloadLastOpenedBook();
   await loadLocalBooks();
   await favoritesStore.sync();
 });
