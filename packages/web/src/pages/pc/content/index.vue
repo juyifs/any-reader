@@ -16,7 +16,7 @@
         ref="contentRef"
         v-focus
         tabindex="0"
-        class="relative h-full flex flex-1 flex-col overflow-y-auto text-center indent-2em outline-none sm:px-60 sm:text-left"
+        class="relative h-full flex flex-1 flex-col overflow-y-auto text-justify indent-2em outline-none sm:px-60 sm:text-left"
         :class="{ 'reader-paged-container': pageTurnMode === 'tap' }"
         @click="handleReaderClick"
       >
